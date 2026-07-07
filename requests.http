@@ -1,0 +1,28 @@
+### Get all tasks
+GET http://localhost:8080/api/tasks
+
+### Create a task
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Learn Spring Boot",
+  "description": "Build CRUD app with PostgreSQL",
+  "completed": false
+}
+
+### Get task by id
+GET http://localhost:8080/api/tasks/1
+
+### Update task
+PUT http://localhost:8080/api/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Learn Spring Boot - Updated",
+  "description": "Build CRUD app with PostgreSQL",
+  "completed": true
+}
+
+### Delete task
+DELETE http://localhost:8080/api/tasks/1
