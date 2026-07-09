@@ -11,6 +11,8 @@ const AUTH_HEADER = "Bearer " + TOKEN;
 
 let tasks = [];
 let editModal;
+let currentPage = 0;
+let pageSize = 5;
 
 document.addEventListener("DOMContentLoaded", () => {
     const username = localStorage.getItem("username");
@@ -18,34 +20,113 @@ document.addEventListener("DOMContentLoaded", () => {
         `Welcome, ${username}`;
 
     editModal = new bootstrap.Modal(document.getElementById("editModal"));
+    document.getElementById("keywordInput").addEventListener("input", () => {
+        currentPage = 0;
+        loadTasks();
+    });
+
+    document.getElementById("completedFilter").addEventListener("change", () => {
+        currentPage = 0;
+        loadTasks();
+    });
+
+    document.getElementById("sortBySelect").addEventListener("change", loadTasks);
+
+    document.getElementById("directionSelect").addEventListener("change", loadTasks);
+
+    document.getElementById("offsetInput").addEventListener("input", loadTasks);
+
     loadTasks();
     document.getElementById("taskForm").addEventListener("submit", createTask);
+
 });
 
 async function loadTasks() {
     try {
-        const response = await fetch(API_URL, {
+        const keyword =
+            document.getElementById("keywordInput").value;
+        const completed =
+            document.getElementById("completedFilter").value;
+        const sort =
+            document.getElementById("sortBySelect").value;
+        const direction =
+            document.getElementById("directionSelect").value;
+        const offsetValue =
+            document.getElementById("offsetInput").value;
+        let url;
+        if (offsetValue !== "") {
+            url =
+                `${API_URL}?offset=${offsetValue}` +
+                `&limit=${pageSize}` +
+                `&keyword=${encodeURIComponent(keyword)}` +
+                `&sort=${sort}` +
+                `&direction=${direction}`;
+        } else {
+            url =
+                `${API_URL}?page=${currentPage}` +
+                `&size=${pageSize}` +
+                `&keyword=${encodeURIComponent(keyword)}` +
+                `&sort=${sort}` +
+                `&direction=${direction}`;
+        }
+
+        if (completed !== "") {
+            url += `&completed=${completed}`;
+        }
+
+        const response = await fetch(url, {
             headers: {
                 Authorization: AUTH_HEADER
             }
         });
 
         if (response.status === 401 || response.status === 403) {
+
             localStorage.removeItem("jwt");
             window.location.href = "/login.html";
             return;
         }
 
-        const text = await response.text();
-        console.log(text);
+        const page = await response.json();
 
-        tasks = JSON.parse(text);
+        tasks = page.content;
+
         renderTable(tasks);
 
+        renderPagination(page);
+
+        document.getElementById("pageSummary").innerText =
+            `Showing ${tasks.length} of ${page.totalElements} tasks`;
+
     } catch (e) {
+
         console.error(e);
+
         showToast("Unable to load tasks.");
     }
+}
+
+function renderPagination(page) {
+    const pagination = document.getElementById("pagination");
+    pagination.innerHTML = "";
+    if (page.totalPages <= 1)
+        return;
+    for (let i = 0; i < page.totalPages; i++) {
+        pagination.innerHTML += `
+<li class="page-item ${i === page.number ? "active" : ""}">
+<a class="page-link"
+href="#"
+onclick="changePage(${i});return false;">
+${i + 1}
+</a>
+</li>`;
+    }
+}
+function changePage(page) {
+    document.getElementById("offsetInput").value = "";
+    currentPage = page;
+    loadTasks();
+
 }
 
 function renderTable(list) {

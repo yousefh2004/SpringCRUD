@@ -72,6 +72,41 @@
         <div class="card-header">
             <strong>Tasks</strong>
         </div>
+
+        <div class="card-body border-bottom">
+            <div class="row g-2 align-items-center">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" id="keywordInput" class="form-control" placeholder="Search title...">
+                    </div>
+                </div>
+                <div class="col-md-2">
+                    <select id="completedFilter" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="true">Completed</option>
+                        <option value="false">Pending</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select id="sortBySelect" class="form-select">
+                        <option value="id">Sort: ID</option>
+                        <option value="title">Sort: Title</option>
+                        <option value="completed">Sort: Status</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select id="directionSelect" class="form-select">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" id="offsetInput" class="form-control" placeholder="Offset (optional)" min="0">
+                </div>
+            </div>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-dark">
@@ -87,6 +122,13 @@
                 <tbody id="taskTable">
                 </tbody>
             </table>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center">
+            <small id="pageSummary" class="text-muted"></small>
+            <nav aria-label="Task pagination">
+                <ul class="pagination mb-0" id="pagination"></ul>
+            </nav>
         </div>
     </div>
 
